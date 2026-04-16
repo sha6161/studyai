@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="StudyAI — AI-powered study planner for students">
+<title>StudyAI · Smart Study Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════════════════ */
+:root {
+  --navy:    #0f172a;
+  --navy2:   #1e293b;
+  --navy3:   #334155;
+  --blue:    #3b82f6;
+  --blue-dk: #1d4ed8;
+  --blue-lt: #eff6ff;
+  --teal:    #14b8a6;
+  --teal-lt: #f0fdfa;
+  --amber:   #f59e0b;
+  --amber-lt:#fffbeb;
+  --red:     #ef4444;
+  --red-lt:  #fef2f2;
+  --purple:  #8b5cf6;
+  --purple-lt:#f5f3ff;
+  --green:   #22c55e;
+  --green-lt:#f0fdf4;
+  --surface: #ffffff;
+  --surface2:#f8fafc;
+  --surface3:#f1f5f9;
+  --border:  #e2e8f0;
+  --text:    #0f172a;
+  --text2:   #64748b;
+  --text3:   #94a3b8;
+  --shadow:  0 4px 24px rgba(15,23,42,0.08);
+  --shadow2: 0 2px 8px rgba(15,23,42,0.05);
+  --r:  18px;
+  --rm: 12px;
+  --rs: 8px;
+}
+[data-theme="dark"] {
+  --surface:  #1e293b;
+  --surface2: #0f172a;
+  --surface3: #334155;
+  --border:   #334155;
+  --text:     #f1f5f9;
+  --text2:    #94a3b8;
+  --text3:    #64748b;
+  --blue-lt:  rgba(59,130,246,0.12);
+  --teal-lt:  rgba(20,184,166,0.12);
+  --amber-lt: rgba(245,158,11,0.12);
+  --red-lt:   rgba(239,68,68,0.12);
+  --purple-lt:rgba(139,92,246,0.12);
+  --green-lt: rgba(34,197,94,0.12);
+  --shadow:   0 4px 24px rgba(0,0,0,0.4);
+  --shadow2:  0 2px 8px rgba(0,0,0,0.3);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html,body { height:100%; overflow:hidden; background:#0f172a; font-family:'DM Sans',sans-serif; }
+
+/* ═══ SHELL ═══ */
+#shell {
+  max-width: 430px;
+  height: 100dvh;
+  height: 100vh;
+  margin: 0 auto;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  transition: background 0.3s;
+}
+@media (min-width:900px) {
+  body { display:flex; align-items:center; justify-content:center; background:#0a0f1e;
+    background-image: radial-gradient(ellipse at 20% 50%, rgba(59,130,246,0.06) 0%, transparent 60%),
+                      radial-gradient(ellipse at 80% 20%, rgba(139,92,246,0.05) 0%, transparent 50%); }
+  #shell { border-radius:42px; box-shadow:0 40px 120px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04); max-height:880px; }
+}
+
+/* ═══ STATUS BAR ═══ */
+.status-bar {
+  background: var(--navy);
+  padding: 10px 22px 6px;
+  display: flex; justify-content: space-between; align-items: center;
+  flex-shrink: 0;
+}
+.status-bar .time { color:#fff; font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; }
+.status-bar .icons { color:rgba(255,255,255,0.7); font-size:11px; display:flex; gap:6px; align-items:center; }
+
+/* ═══ TOP BAR ═══ */
+.topbar {
+  background: var(--navy);
+  padding: 8px 18px 14px;
+  display: flex; align-items: center; gap: 10px;
+  flex-shrink: 0;
+}
+.topbar-back {
+  width:34px; height:34px; border-radius:50%;
+  background:rgba(255,255,255,0.1); border:none; color:#fff;
+  display:none; align-items:center; justify-content:center;
+  cursor:pointer; font-size:18px; flex-shrink:0;
+  transition: background .15s;
+}
+.topbar-back:hover { background:rgba(255,255,255,0.18); }
+.topbar-back.show { display:flex; }
+.topbar h2 { color:#fff; font-size:16px; font-weight:700; flex:1; letter-spacing:-0.3px; }
+.topbar-sub { color:rgba(255,255,255,0.45); font-size:11px; font-weight:400; }
+.topbar-btn {
+  width:34px; height:34px; border-radius:50%;
+  background:rgba(255,255,255,0.1); border:none; color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:14px; font-weight:700;
+  flex-shrink:0; transition:background .15s; position:relative;
+}
+.topbar-btn:hover { background:rgba(255,255,255,0.18); }
+.notif-dot {
+  width:8px; height:8px; background:var(--red); border-radius:50%;
+  position:absolute; top:4px; right:4px;
+  border:2px solid var(--navy); animation: pulse-dot 2s infinite;
+}
+@keyframes pulse-dot { 0%,100%{transform:scale(1)} 50%{transform:scale(1.3)} }
+
+/* ═══ CONTENT ═══ */
+.content { flex:1; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; }
+.content::-webkit-scrollbar { display:none; }
+
+/* ═══ SCREENS ═══ */
+.screen { display:none; }
+.screen.active { display:block; animation:slideUp .25s ease; }
+.screen.flex-screen.active { display:flex; }
+@keyframes slideUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
+
+/* ═══ BOTTOM NAV ═══ */
+.bottom-nav {
+  display:none; flex-shrink:0;
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  padding:6px 0 max(6px, env(safe-area-inset-bottom));
+  transition:background .3s, border-color .3s;
+}
+.bottom-nav.show { display:flex; }
+.nav-item {
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+  padding:6px 2px; cursor:pointer; border:none; background:none;
+  color:var(--text3); font-size:10px; font-family:inherit; font-weight:600;
+  transition:color .15s, transform .12s;
+}
+.nav-item:active { transform:scale(0.92); }
+.nav-item.active { color:var(--blue); }
+.nav-item svg { width:22px; height:22px; }
+.nav-icon-wrap { position:relative; }
+.nav-badge {
+  position:absolute; top:-3px; right:-5px;
+  background:var(--red); color:#fff; font-size:9px; font-weight:700;
+  border-radius:10px; padding:1px 4px; min-width:16px; text-align:center;
+  border:1.5px solid var(--surface);
+}
+
+/* ═══ BUTTONS ═══ */
+.btn {
+  width:100%; padding:14px; border-radius:var(--r);
+  font-size:15px; font-weight:700; border:none; cursor:pointer;
+  font-family:inherit; transition:transform .1s, opacity .1s, box-shadow .15s;
+  letter-spacing:-0.2px;
+}
+.btn:active { transform:scale(0.97); opacity:.9; }
+.btn-primary { background:var(--blue); color:#fff; box-shadow:0 4px 14px rgba(59,130,246,0.35); }
+.btn-primary:hover { box-shadow:0 6px 20px rgba(59,130,246,0.45); }
+.btn-ghost { background:var(--blue-lt); color:var(--blue-dk); margin-top:10px; }
+.btn-danger { background:var(--red-lt); color:var(--red); }
+.btn-sm {
+  padding:9px 18px; font-size:13px; width:auto; border-radius:22px;
+}
+
+/* ═══ BADGES ═══ */
+.badge { font-size:11px; padding:3px 9px; border-radius:10px; font-weight:700; white-space:nowrap; }
+.b-blue   { background:var(--blue-lt);   color:var(--blue-dk); }
+.b-green  { background:var(--green-lt);  color:#15803d; }
+.b-amber  { background:var(--amber-lt);  color:#92400e; }
+.b-red    { background:var(--red-lt);    color:#b91c1c; }
+.b-purple { background:var(--purple-lt); color:#6d28d9; }
+.b-teal   { background:var(--teal-lt);   color:#0f766e; }
+
+/* ═══ AI BADGE ═══ */
+.ai-badge {
+  display:inline-flex; align-items:center; gap:4px;
+  font-size:10px; font-weight:700; padding:3px 9px; border-radius:10px;
+  background:linear-gradient(135deg,rgba(139,92,246,0.15),rgba(59,130,246,0.12));
+  color:var(--purple); border:1px solid rgba(139,92,246,0.2);
+}
+
+/* ═══ SECTION TITLE ═══ */
+.sec-title {
+  font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em;
+  color:var(--text3); padding:16px 18px 8px;
+}
+
+/* ═══ CARDS ═══ */
+.card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--r); padding:14px 16px;
+  margin:0 14px 10px; cursor:pointer;
+  transition:transform .15s, box-shadow .15s, border-color .15s;
+}
+.card:hover { transform:translateY(-1px); box-shadow:var(--shadow); }
+.card:active { transform:scale(0.98); }
+.card-head { display:flex; align-items:center; gap:10px; }
+.dot-color { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.card-title { font-size:14px; font-weight:700; flex:1; color:var(--text); }
+.card-sub { font-size:12px; color:var(--text2); margin:5px 0 8px 20px; }
+.prog-row { display:flex; align-items:center; gap:8px; margin-left:20px; }
+.prog-track { flex:1; height:5px; background:var(--surface3); border-radius:3px; overflow:hidden; }
+.prog-fill { height:100%; border-radius:3px; transition:width .6s ease; }
+.prog-pct { font-size:11px; color:var(--text3); min-width:28px; text-align:right; }
+.time-chip { font-size:11px; background:var(--surface3); color:var(--text2); padding:3px 8px; border-radius:8px; white-space:nowrap; }
+.dl-urgent { border-left:3px solid var(--red); }
+.dl-soon   { border-left:3px solid var(--amber); }
+.dl-ok     { border-left:3px solid var(--green); }
+
+/* ═══ SPLASH ═══ */
+#splash {
+  position:absolute; inset:0;
+  background:linear-gradient(145deg, #0f172a 0%, #1e1b4b 100%);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  z-index:200; transition:opacity .5s, transform .5s;
+  gap:4px;
+}
+#splash.fade-out { opacity:0; transform:scale(1.04); pointer-events:none; }
+.splash-rings {
+  position:absolute; width:200px; height:200px;
+  border-radius:50%;
+  border:1px solid rgba(59,130,246,0.15);
+  animation:ring-pulse 3s ease-in-out infinite;
+}
+.splash-rings:nth-child(2) { width:280px; height:280px; animation-delay:.6s; border-color:rgba(139,92,246,0.1); }
+.splash-rings:nth-child(3) { width:360px; height:360px; animation-delay:1.2s; border-color:rgba(59,130,246,0.06); }
+@keyframes ring-pulse { 0%,100%{transform:scale(1);opacity:.7} 50%{transform:scale(1.04);opacity:1} }
+.splash-logo {
+  width:80px; height:80px; background:rgba(59,130,246,0.15); border-radius:26px;
+  display:flex; align-items:center; justify-content:center; margin-bottom:18px;
+  border:1px solid rgba(59,130,246,0.3); backdrop-filter:blur(8px);
+  box-shadow:0 0 40px rgba(59,130,246,0.2);
+  position:relative; z-index:1;
+}
+.splash-name {
+  color:#fff; font-size:32px; font-weight:700; position:relative; z-index:1;
+  font-family:'DM Serif Display',serif; letter-spacing:-0.5px;
+}
+.splash-sub {
+  color:rgba(255,255,255,0.4); font-size:13px; margin-top:6px;
+  position:relative; z-index:1; letter-spacing:0.05em;
+}
+.splash-devs {
+  position:absolute; bottom:28px; font-size:11px;
+  color:rgba(255,255,255,0.25); letter-spacing:0.04em; z-index:1;
+}
+
+/* ═══ ONBOARDING ═══ */
+.ob-wrap { padding:0; }
+.ob-hero {
+  background:linear-gradient(160deg, var(--navy) 0%, #1e1b4b 100%);
+  min-height:54vh; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:40px 28px 32px; text-align:center;
+}
+.ob-icon {
+  width:86px; height:86px; border-radius:28px;
+  display:flex; align-items:center; justify-content:center;
+  margin-bottom:24px; backdrop-filter:blur(8px);
+}
+.ob-hero h1 { color:#fff; font-size:27px; font-weight:700; margin-bottom:10px; line-height:1.25; font-family:'DM Serif Display',serif; }
+.ob-hero p { color:rgba(255,255,255,0.6); font-size:14px; line-height:1.7; }
+.ob-body { padding:24px 22px 24px; }
+.dots { display:flex; gap:6px; justify-content:center; margin-bottom:22px; }
+.dot { width:7px; height:7px; border-radius:50%; background:var(--border); transition:all .25s; }
+.dot.active { background:var(--blue); width:22px; border-radius:4px; }
+
+/* ═══ HOME HEADER ═══ */
+.home-header {
+  background:linear-gradient(160deg, var(--navy) 0%, #1e1b4b 100%);
+  padding:0 18px 20px; color:#fff;
+  position:relative; overflow:hidden;
+}
+.home-header::after {
+  content:''; position:absolute;
+  top:-40px; right:-40px; width:160px; height:160px;
+  border-radius:50%; background:rgba(59,130,246,0.08);
+  pointer-events:none;
+}
+.greeting { font-size:21px; font-weight:700; margin-bottom:4px; }
+.greeting-sub { font-size:13px; color:rgba(255,255,255,0.55); }
+.stat-strip { display:flex; gap:8px; margin-top:14px; }
+.stat-pill {
+  flex:1; background:rgba(255,255,255,0.1); border-radius:14px;
+  padding:10px 8px; text-align:center; cursor:pointer;
+  transition:background .15s; border:1px solid rgba(255,255,255,0.08);
+}
+.stat-pill:hover { background:rgba(255,255,255,0.15); }
+.stat-pill .v { font-size:20px; font-weight:700; color:#fff; font-variant-numeric:tabular-nums; }
+.stat-pill .l { font-size:10px; color:rgba(255,255,255,0.5); margin-top:2px; }
+
+/* ═══ QUICK ACTIONS ═══ */
+.quick-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:0 14px 4px; }
+.qa-btn {
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--rm);
+  padding:12px 14px; cursor:pointer; text-align:left; transition:all .15s;
+  display:flex; align-items:center; gap:10px; font-family:inherit;
+}
+.qa-btn:hover { transform:translateY(-1px); box-shadow:var(--shadow2); }
+.qa-btn:active { transform:scale(0.97); }
+.qa-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.qa-label { font-size:12px; font-weight:700; color:var(--text); }
+.qa-sub { font-size:10px; color:var(--text3); margin-top:1px; }
+
+/* ═══ POMODORO WIDGET ═══ */
+.pomo-card {
+  margin:0 14px 12px;
+  background:linear-gradient(135deg,var(--navy),#1e1b4b);
+  border-radius:var(--r); padding:16px 18px;
+  color:#fff; cursor:pointer;
+}
+.pomo-row { display:flex; align-items:center; justify-content:space-between; }
+.pomo-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:rgba(255,255,255,0.5); margin-bottom:4px; }
+.pomo-time { font-size:38px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-1px; line-height:1; }
+.pomo-subject { font-size:12px; color:rgba(255,255,255,0.55); margin-top:3px; }
+.pomo-controls { display:flex; gap:8px; margin-top:12px; align-items:center; }
+.pomo-btn {
+  border:none; border-radius:10px; padding:8px 16px; font-family:inherit;
+  font-size:12px; font-weight:700; cursor:pointer; transition:all .15s;
+}
+.pomo-start { background:var(--blue); color:#fff; }
+.pomo-reset { background:rgba(255,255,255,0.1); color:rgba(255,255,255,0.7); }
+.pomo-mode { display:flex; gap:4px; margin-left:auto; }
+.pomo-mode-btn {
+  padding:5px 10px; border-radius:8px; border:none;
+  font-size:10px; font-weight:700; cursor:pointer; font-family:inherit;
+  background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.5);
+  transition:all .15s;
+}
+.pomo-mode-btn.active { background:rgba(59,130,246,0.3); color:#93c5fd; }
+.pomo-ring-wrap { position:relative; width:72px; height:72px; flex-shrink:0; }
+.pomo-ring-svg { transform:rotate(-90deg); }
+.pomo-ring-bg { fill:none; stroke:rgba(255,255,255,0.1); stroke-width:5; }
+.pomo-ring-fill {
+  fill:none; stroke:var(--blue); stroke-width:5;
+  stroke-linecap:round;
+  stroke-dasharray: 201;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.9s linear;
+}
+
+/* ═══ TODO LIST ═══ */
+.todo-wrap { padding:0 14px 4px; }
+.todo-item {
+  display:flex; align-items:center; gap:10px;
+  padding:11px 14px; background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--rm); margin-bottom:8px;
+  transition:opacity .2s, background .2s;
+}
+.todo-item.done { opacity:.5; }
+.todo-item.done .todo-text { text-decoration:line-through; color:var(--text3); }
+.todo-check {
+  width:20px; height:20px; border-radius:6px; border:2px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; flex-shrink:0; transition:all .2s;
+  background:var(--surface);
+}
+.todo-check.checked { background:var(--blue); border-color:var(--blue); }
+.todo-text { font-size:13px; font-weight:500; color:var(--text); flex:1; }
+.todo-due { font-size:10px; color:var(--text3); white-space:nowrap; }
+.todo-priority { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+
+/* ═══ SCHEDULE ═══ */
+.sched-tabs { display:flex; gap:6px; padding:12px 14px 8px; }
+.sched-tab {
+  padding:6px 14px; border-radius:20px; font-size:12px; font-weight:700;
+  cursor:pointer; border:1.5px solid var(--border); color:var(--text2);
+  background:var(--surface); transition:all .15s; font-family:inherit;
+}
+.sched-tab.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+.day-group { padding:0 14px; }
+.day-lbl {
+  font-size:12px; font-weight:700; color:var(--text2); padding:10px 0 8px;
+  display:flex; align-items:center; gap:8px;
+}
+.day-today-badge { font-size:10px; background:var(--blue); color:#fff; padding:2px 7px; border-radius:8px; font-weight:700; }
+.time-row { display:flex; gap:10px; margin-bottom:8px; align-items:stretch; }
+.time-lbl { font-size:10px; color:var(--text3); width:40px; padding-top:11px; flex-shrink:0; font-variant-numeric:tabular-nums; }
+.evt { flex:1; padding:10px 12px; border-radius:var(--rm); transition:transform .12s; cursor:pointer; }
+.evt:active { transform:scale(0.98); }
+.evt-title { font-size:13px; font-weight:700; margin-bottom:2px; }
+.evt-sub { font-size:11px; opacity:.75; }
+.evt-study    { background:var(--blue-lt);   color:var(--blue-dk); }
+.evt-review   { background:var(--purple-lt); color:#6d28d9; }
+.evt-break    { background:var(--surface3);  color:var(--text2); }
+.evt-deadline { background:var(--red-lt);    color:#b91c1c; }
+.evt-practice { background:var(--teal-lt);   color:#0f766e; }
+
+/* ═══ AI TUTOR ═══ */
+.tutor-wrap { display:flex; flex-direction:column; height:100%; }
+.tutor-header { background:var(--navy); padding:0 16px 14px; }
+.tutor-topic {
+  background:rgba(255,255,255,0.08); border-radius:12px;
+  padding:9px 14px; font-size:12px; color:rgba(255,255,255,0.8);
+  display:flex; justify-content:space-between; align-items:center;
+  border:1px solid rgba(255,255,255,0.1);
+}
+.tutor-tabs { display:flex; gap:6px; margin-top:10px; }
+.tutor-tab {
+  padding:5px 12px; border-radius:16px; font-size:12px; font-weight:700;
+  cursor:pointer; color:rgba(255,255,255,0.45); border:1.5px solid rgba(255,255,255,0.12);
+  background:transparent; font-family:inherit; transition:all .15s;
+}
+.tutor-tab.active { background:#fff; color:var(--navy); border-color:#fff; }
+.chat-body { padding:14px 14px 8px; display:flex; flex-direction:column; gap:10px; flex:1; overflow-y:auto; }
+.chat-body::-webkit-scrollbar { display:none; }
+.bubble { padding:10px 14px; border-radius:18px; font-size:13px; line-height:1.6; max-width:88%; }
+.bubble-ai { background:var(--surface2); color:var(--text); border-bottom-left-radius:4px; align-self:flex-start; border:1px solid var(--border); }
+.bubble-user { background:var(--blue); color:#fff; border-bottom-right-radius:4px; align-self:flex-end; }
+.thinking { display:flex; align-items:center; gap:5px; padding:10px 14px; background:var(--surface2); border-radius:18px; border-bottom-left-radius:4px; align-self:flex-start; width:fit-content; border:1px solid var(--border); }
+.dot-p { width:6px; height:6px; border-radius:50%; background:var(--text3); animation:dp 1.1s infinite; }
+.dot-p:nth-child(2){animation-delay:.2s} .dot-p:nth-child(3){animation-delay:.4s}
+@keyframes dp { 0%,80%,100%{opacity:.2} 40%{opacity:1} }
+.input-bar {
+  display:flex; gap:8px; padding:10px 12px;
+  border-top:1px solid var(--border); background:var(--surface); flex-shrink:0;
+}
+.chat-inp {
+  flex:1; border:1.5px solid var(--border); border-radius:22px;
+  padding:9px 14px; font-size:13px; font-family:inherit;
+  background:var(--surface2); color:var(--text); outline:none;
+  transition:border-color .15s, box-shadow .15s;
+}
+.chat-inp:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(59,130,246,0.1); }
+.send-btn {
+  width:38px; height:38px; border-radius:50%;
+  background:var(--blue); border:none; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; transition:transform .1s, box-shadow .15s;
+  box-shadow:0 2px 8px rgba(59,130,246,0.35);
+}
+.send-btn:active { transform:scale(.92); }
+.quick-prompts { display:flex; gap:6px; padding:6px 12px; overflow-x:auto; flex-shrink:0; }
+.quick-prompts::-webkit-scrollbar { display:none; }
+.qp-btn {
+  white-space:nowrap; padding:5px 12px; border-radius:16px; border:1.5px solid var(--border);
+  font-size:11px; font-weight:600; color:var(--text2); background:var(--surface2);
+  cursor:pointer; font-family:inherit; flex-shrink:0; transition:all .15s;
+}
+.qp-btn:hover { border-color:var(--blue); color:var(--blue); background:var(--blue-lt); }
+
+/* ═══ FLASHCARDS ═══ */
+.review-header { background:linear-gradient(160deg,var(--navy),#1e1b4b); padding:0 18px 20px; color:#fff; }
+.rv-stats-row { display:flex; gap:16px; margin-top:12px; }
+.rv-stat .v { font-size:22px; font-weight:700; }
+.rv-stat .l { font-size:11px; color:rgba(255,255,255,.5); }
+.rv-prog-bg { height:5px; background:rgba(255,255,255,.15); border-radius:3px; overflow:hidden; margin-top:10px; }
+.rv-prog-fill { height:100%; background:var(--teal); border-radius:3px; transition:width .4s; }
+
+/* Card flip */
+.flashcard-scene { margin:14px; perspective:1000px; height:200px; }
+.flashcard-3d {
+  width:100%; height:100%; position:relative;
+  transform-style:preserve-3d; transition:transform .55s cubic-bezier(.4,0,.2,1);
+  cursor:pointer;
+}
+.flashcard-3d.flipped { transform:rotateY(180deg); }
+.card-face {
+  position:absolute; inset:0; border-radius:var(--r);
+  backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:24px 20px; border:1px solid var(--border); background:var(--surface);
+  text-align:center;
+}
+.card-face-back {
+  transform:rotateY(180deg);
+  background:var(--teal-lt); border-color:rgba(20,184,166,0.25);
+}
+.flash-q { font-size:15px; font-weight:700; color:var(--text); line-height:1.5; }
+.flash-hint { font-size:11px; color:var(--text3); margin-top:10px; }
+.flash-a { font-size:13px; font-weight:700; color:#0f766e; line-height:1.6; }
+.flash-a-sub { font-size:12px; color:#0d9488; margin-top:5px; }
+.rate-row { display:flex; gap:8px; padding:10px 14px; }
+.rb { flex:1; padding:11px; border:none; border-radius:var(--rm); font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; transition:transform .1s; }
+.rb:active { transform:scale(.96); }
+.rb-hard  { background:var(--red-lt);    color:#b91c1c; }
+.rb-ok    { background:var(--amber-lt);  color:#92400e; }
+.rb-easy  { background:var(--green-lt);  color:#15803d; }
+.flip-hint { text-align:center; font-size:11px; color:var(--text3); padding:0 0 8px; }
+.ai-insight {
+  margin:0 14px 14px; padding:14px;
+  background:linear-gradient(135deg,var(--purple-lt),var(--blue-lt));
+  border-radius:var(--rm); font-size:12px; color:#5b21b6; line-height:1.6;
+  border:1px solid rgba(139,92,246,0.15);
+}
+
+/* ═══ PROGRESS ═══ */
+.prog-header { background:linear-gradient(160deg,var(--navy),#1e1b4b); padding:0 18px 20px; }
+.prog-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:14px; }
+.prog-stat { background:var(--surface2); border-radius:var(--rm); padding:14px; text-align:center; border:1px solid var(--border); }
+.prog-stat .v { font-size:26px; font-weight:700; color:var(--blue); font-variant-numeric:tabular-nums; }
+.prog-stat .l { font-size:11px; color:var(--text3); margin-top:3px; }
+.subj-card { margin:0 14px 10px; background:var(--surface); border:1px solid var(--border); border-radius:var(--r); padding:14px; }
+.subj-head { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.subj-name { font-size:13px; font-weight:700; flex:1; color:var(--text); }
+.subj-pct { font-size:13px; font-weight:700; }
+.warn-txt { font-size:11px; color:#92400e; margin-top:6px; }
+.ok-txt   { font-size:11px; color:#15803d; margin-top:6px; }
+
+/* Heatmap */
+.heatmap-wrap { margin:0 14px 14px; background:var(--surface2); border-radius:var(--r); padding:14px; border:1px solid var(--border); }
+.hm-title { font-size:12px; font-weight:700; color:var(--text2); margin-bottom:10px; }
+.hm-col { display:flex; flex-direction:column; gap:3px; }
+.hm-cell { width:13px; height:13px; border-radius:3px; background:var(--blue); }
+.hm-label { font-size:9px; color:var(--text3); height:13px; display:flex; align-items:center; }
+.hm-legend { display:flex; align-items:center; gap:5px; margin-top:8px; justify-content:flex-end; }
+.hm-legend span { font-size:10px; color:var(--text3); }
+
+/* ═══ PROFILE ═══ */
+.profile-hero {
+  background:linear-gradient(160deg,var(--navy),#1e1b4b);
+  padding:28px 18px 32px; text-align:center; position:relative; overflow:hidden;
+}
+.avatar-lg {
+  width:76px; height:76px; border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  margin:0 auto 14px; display:flex; align-items:center; justify-content:center;
+  font-size:30px; font-weight:700; color:#fff;
+  box-shadow:0 8px 24px rgba(59,130,246,0.4);
+}
+.profile-name { color:#fff; font-size:19px; font-weight:700; }
+.profile-sub { color:rgba(255,255,255,.5); font-size:13px; margin-top:4px; }
+.profile-tags { display:flex; gap:6px; justify-content:center; margin-top:10px; }
+.upgrade-card { margin:14px; background:linear-gradient(135deg,#1e1b4b,#1e3a5f); border-radius:var(--r); padding:18px; border:1px solid rgba(59,130,246,0.2); }
+.upgrade-title { color:#fff; font-size:15px; font-weight:700; margin-bottom:6px; }
+.upgrade-sub { color:rgba(255,255,255,.55); font-size:12px; line-height:1.65; margin-bottom:14px; }
+.setting-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 16px; border-bottom:1px solid var(--border);
+  font-size:13px; color:var(--text); cursor:pointer; transition:background .15s;
+}
+.setting-row:last-child { border-bottom:none; }
+.setting-row:hover { background:var(--surface2); }
+.setting-val { color:var(--text3); font-size:12px; }
+.settings-wrap { margin:0 14px; background:var(--surface); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; }
+.toggle-switch {
+  width:36px; height:20px; border-radius:10px; border:none; cursor:pointer;
+  position:relative; transition:background .2s; flex-shrink:0;
+  background:var(--border);
+}
+.toggle-switch.on { background:var(--blue); }
+.toggle-knob {
+  width:16px; height:16px; background:#fff; border-radius:50%;
+  position:absolute; top:2px; left:2px; transition:transform .2s;
+  box-shadow:0 1px 3px rgba(0,0,0,.2);
+}
+.toggle-switch.on .toggle-knob { transform:translateX(16px); }
+
+/* ═══ DEVS CARD ═══ */
+.devs-card { margin:14px; background:var(--surface); border:1px solid var(--border); border-radius:var(--r); padding:16px; }
+.devs-title { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--text3); margin-bottom:14px; }
+.dev-row { display:flex; align-items:center; gap:12px; padding:8px 0; }
+.dev-row + .dev-row { border-top:1px solid var(--border); }
+.dev-avatar {
+  width:38px; height:38px; border-radius:12px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; font-weight:700; color:#fff;
+}
+.dev-info .dev-name { font-size:13px; font-weight:700; color:var(--text); }
+.dev-info .dev-role { font-size:11px; color:var(--text3); margin-top:1px; }
+.dev-badge { margin-left:auto; }
+
+/* ═══ ADD COURSE ═══ */
+.form-group { margin-bottom:14px; }
+.form-label { font-size:12px; font-weight:700; color:var(--text2); margin-bottom:7px; display:block; }
+.form-inp, .form-sel {
+  width:100%; padding:12px 14px; border:1.5px solid var(--border);
+  border-radius:var(--rm); font-size:14px; font-family:inherit;
+  color:var(--text); background:var(--surface); outline:none;
+  transition:border-color .15s, box-shadow .15s;
+}
+.form-inp:focus,.form-sel:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(59,130,246,0.1); }
+
+/* ═══ COUNTDOWN CHIPS ═══ */
+.countdown { font-size:10px; font-weight:700; color:var(--red); font-variant-numeric:tabular-nums; }
+
+/* ═══ NOTIFICATIONS PANEL ═══ */
+.notif-panel {
+  position:absolute; top:0; right:0; bottom:0; left:0; z-index:50;
+  background:rgba(15,23,42,0.6); backdrop-filter:blur(4px);
+  display:none; align-items:flex-end;
+}
+.notif-panel.open { display:flex; animation:slideUp .25s ease; }
+.notif-sheet {
+  background:var(--surface); border-radius:24px 24px 0 0;
+  width:100%; max-height:80vh; overflow-y:auto; padding:0 0 24px;
+}
+.notif-sheet::-webkit-scrollbar { display:none; }
+.notif-handle { width:36px; height:4px; background:var(--border); border-radius:2px; margin:12px auto 16px; }
+.notif-header { padding:0 18px 12px; display:flex; align-items:center; justify-content:space-between; }
+.notif-header h3 { font-size:16px; font-weight:700; color:var(--text); }
+.notif-item {
+  display:flex; gap:12px; padding:12px 18px;
+  border-top:1px solid var(--border); transition:background .15s;
+}
+.notif-item:hover { background:var(--surface2); }
+.notif-icon { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.notif-text .notif-title { font-size:13px; font-weight:700; color:var(--text); }
+.notif-text .notif-sub { font-size:12px; color:var(--text2); margin-top:2px; line-height:1.5; }
+.notif-text .notif-time { font-size:10px; color:var(--text3); margin-top:4px; }
+
+/* ═══ SEARCH BAR ═══ */
+.search-wrap { padding:10px 14px 4px; }
+.search-inp {
+  width:100%; padding:10px 14px 10px 38px; border:1.5px solid var(--border);
+  border-radius:22px; font-size:13px; font-family:inherit;
+  color:var(--text); background:var(--surface2); outline:none;
+  transition:border-color .15s; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2394a3b8' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:12px center; background-size:16px;
+}
+.search-inp:focus { border-color:var(--blue); background-color:var(--surface); }
+
+/* ═══ MISC ═══ */
+.divider { height:1px; background:var(--border); margin:4px 0; }
+.empty-state { text-align:center; padding:40px 20px; color:var(--text3); font-size:13px; }
+.floating-pomo {
+  position:absolute; bottom:80px; right:16px; z-index:30;
+  width:52px; height:52px; border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  border:none; cursor:pointer; display:none; align-items:center; justify-content:center;
+  box-shadow:0 4px 16px rgba(59,130,246,0.5); color:#fff; font-size:20px;
+  transition:transform .15s;
+}
+.floating-pomo:hover { transform:scale(1.08); }
+.floating-pomo.show { display:flex; animation:popIn .3s cubic-bezier(.34,1.56,.64,1); }
+@keyframes popIn { from{transform:scale(0)} to{transform:scale(1)} }
+</style>
+</head>
+<body>
+<div id="shell">
+
+<!-- ═══ SPLASH ═══ -->
+<div id="splash">
+  <div class="splash-rings"></div>
+  <div class="splash-rings"></div>
+  <div class="splash-rings"></div>
+  <div class="splash-logo">
+    <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2">
+      <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+      <path d="M2 17l10 5 10-5"/>
+      <path d="M2 12l10 5 10-5"/>
+    </svg>
+  </div>
+  <div class="splash-name">StudyAI</div>
+  <div class="splash-sub">Smart Study Planner</div>
+  <div class="splash-devs">Developed by Ali · Amine · Adam</div>
+</div>
+
+<!-- ═══ STATUS BAR ═══ -->
+<div class="status-bar">
+  <div class="time" id="clock">9:41</div>
+  <div class="icons">
+    <svg width="15" height="11" viewBox="0 0 15 11" fill="white">
+      <rect x="0" y="5" width="2" height="6" rx="1"/>
+      <rect x="3.5" y="3.5" width="2" height="7.5" rx="1"/>
+      <rect x="7" y="1.5" width="2" height="9.5" rx="1"/>
+      <rect x="10.5" y="0" width="2" height="11" rx="1"/>
+    </svg>
+    <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="white" stroke-width="1.3">
+      <path d="M1 4C3.5 1.5 11.5 1.5 14 4"/>
+      <path d="M3 6.5C4.5 5 10.5 5 12 6.5"/>
+      <path d="M5.5 8.5C6.5 7.5 8.5 7.5 9.5 8.5"/>
+      <circle cx="7.5" cy="10" r=".6" fill="white"/>
+    </svg>
+    <span id="bat-pct" style="font-size:12px;font-weight:700">87%</span>
+  </div>
+</div>
+
+<!-- ═══ TOP BAR ═══ -->
+<div class="topbar" id="topbar">
+  <button class="topbar-back" id="back-btn" onclick="goBack()">&#8592;</button>
+  <h2 id="topbar-title">StudyAI &nbsp;<span class="topbar-sub">Smart Planner</span></h2>
+  <button class="topbar-btn" id="dark-btn" onclick="toggleDark()" title="Toggle dark mode">🌙</button>
+  <button class="topbar-btn" onclick="openNotif()" title="Notifications">
+    🔔<span class="notif-dot" id="notif-dot"></span>
+  </button>
+  <button class="topbar-btn" onclick="pushNav('profile')" style="font-size:13px;font-weight:700" id="avatar-btn">A</button>
+</div>
+
+<!-- ═══ CONTENT ═══ -->
+<div class="content" id="content">
+
+  <!-- ░░░ ONBOARDING ░░░ -->
+  <div class="screen active" id="screen-onboard">
+    <div id="ob-0" class="ob-wrap">
+      <div class="ob-hero">
+        <div class="ob-icon" style="background:rgba(59,130,246,0.15);border:1px solid rgba(59,130,246,0.25)">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <h1>Welcome to StudyAI</h1>
+        <p>Your AI-powered personal study planner. Smarter scheduling, spaced repetition, and an AI tutor — all in one app.</p>
+      </div>
+      <div class="ob-body">
+        <div class="dots"><div class="dot active"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+        <button class="btn btn-primary" onclick="nextOb(1)">Get started →</button>
+      </div>
+    </div>
+
+    <div id="ob-1" class="ob-wrap" style="display:none">
+      <div class="ob-hero" style="background:linear-gradient(160deg,#1e1b4b,#0f172a)">
+        <div class="ob-icon" style="background:rgba(139,92,246,0.15);border:1px solid rgba(139,92,246,0.25)">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+        </div>
+        <h1>AI-Powered Scheduling</h1>
+        <p>Add courses and exams. Our AI automatically builds your optimal weekly study plan and tracks your progress in real time.</p>
+      </div>
+      <div class="ob-body">
+        <div class="dots"><div class="dot"></div><div class="dot active"></div><div class="dot"></div><div class="dot"></div></div>
+        <button class="btn btn-primary" onclick="nextOb(2)">Next →</button>
+        <button class="btn btn-ghost" onclick="nextOb(0)">← Back</button>
+      </div>
+    </div>
+
+    <div id="ob-2" class="ob-wrap" style="display:none">
+      <div class="ob-hero" style="background:linear-gradient(160deg,#134e4a,#0f172a)">
+        <div class="ob-icon" style="background:rgba(20,184,166,0.15);border:1px solid rgba(20,184,166,0.25)">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#14b8a6" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+        <h1>AI Tutor, 24/7</h1>
+        <p>Ask anything, anytime. Get instant explanations, practice questions, quizzes and chapter summaries powered by AI.</p>
+      </div>
+      <div class="ob-body">
+        <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot active"></div><div class="dot"></div></div>
+        <button class="btn btn-primary" onclick="nextOb(3)">Next →</button>
+        <button class="btn btn-ghost" onclick="nextOb(1)">← Back</button>
+      </div>
+    </div>
+
+    <div id="ob-3" class="ob-wrap" style="display:none">
+      <div class="ob-hero" style="background:linear-gradient(160deg,#1c1917,#0f172a)">
+        <div class="ob-icon" style="background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.25)">
+          <span style="font-size:36px">👋</span>
+        </div>
+        <h1>Let's get you set up!</h1>
+        <p>Tell us your name to personalise your experience.</p>
+      </div>
+      <div class="ob-body">
+        <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot active"></div></div>
+        <div class="form-group">
+          <label class="form-label">Your name</label>
+          <input class="form-inp" id="ob-name" type="text" placeholder="e.g. Alex" maxlength="24">
+        </div>
+        <button class="btn btn-primary" onclick="launchApp()">Start studying →</button>
+        <button class="btn btn-ghost" onclick="launchApp()">Skip for now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ░░░ HOME ░░░ -->
+  <div class="screen" id="screen-home">
+
+    <div class="home-header">
+      <div class="greeting" id="greeting-txt">Good morning 👋</div>
+      <div class="greeting-sub" id="greeting-sub">You have 3 sessions today</div>
+      <div class="stat-strip">
+        <div class="stat-pill"><div class="v" id="stat-streak">12</div><div class="l">Day streak 🔥</div></div>
+        <div class="stat-pill"><div class="v" id="stat-today">4.2h</div><div class="l">Today</div></div>
+        <div class="stat-pill"><div class="v" id="stat-goal">78%</div><div class="l">Weekly goal</div></div>
+        <div class="stat-pill"><div class="v" id="stat-cards">247</div><div class="l">Mastered</div></div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="sec-title">Quick actions</div>
+    <div class="quick-actions">
+      <button class="qa-btn" onclick="navToByName('tutor')">
+        <div class="qa-icon" style="background:var(--blue-lt)">🤖</div>
+        <div><div class="qa-label">AI Tutor</div><div class="qa-sub">Ask anything</div></div>
+      </button>
+      <button class="qa-btn" onclick="navToByName('review')">
+        <div class="qa-icon" style="background:var(--purple-lt)">🃏</div>
+        <div><div class="qa-label">Flashcards</div><div class="qa-sub">12 cards due</div></div>
+      </button>
+      <button class="qa-btn" onclick="startPomodoro()">
+        <div class="qa-icon" style="background:var(--amber-lt)">⏱️</div>
+        <div><div class="qa-label">Pomodoro</div><div class="qa-sub" id="pomo-qa-sub">25 min focus</div></div>
+      </button>
+      <button class="qa-btn" onclick="pushNav('addcourse')">
+        <div class="qa-icon" style="background:var(--green-lt)">➕</div>
+        <div><div class="qa-label">Add Course</div><div class="qa-sub">Build schedule</div></div>
+      </button>
+    </div>
+
+    <!-- Pomodoro -->
+    <div class="sec-title">Focus timer · Pomodoro</div>
+    <div class="pomo-card" id="pomo-card">
+      <div class="pomo-row">
+        <div>
+          <div class="pomo-label" id="pomo-label-txt">FOCUS SESSION</div>
+          <div class="pomo-time" id="pomo-display">25:00</div>
+          <div class="pomo-subject" id="pomo-subject-txt">Advanced Mathematics</div>
+        </div>
+        <div class="pomo-ring-wrap">
+          <svg class="pomo-ring-svg" width="72" height="72" viewBox="0 0 72 72">
+            <circle class="pomo-ring-bg" cx="36" cy="36" r="32"/>
+            <circle class="pomo-ring-fill" id="pomo-ring" cx="36" cy="36" r="32"/>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:rgba(255,255,255,0.6)" id="pomo-pct-txt">100%</div>
+        </div>
+      </div>
+      <div class="pomo-controls">
+        <button class="pomo-btn pomo-start" id="pomo-start-btn" onclick="togglePomo()">▶ Start</button>
+        <button class="pomo-btn pomo-reset" onclick="resetPomo()">↺ Reset</button>
+        <div class="pomo-mode">
+          <button class="pomo-mode-btn active" onclick="setPomoMode(this,25,'FOCUS SESSION')">25m</button>
+          <button class="pomo-mode-btn" onclick="setPomoMode(this,5,'SHORT BREAK')">5m</button>
+          <button class="pomo-mode-btn" onclick="setPomoMode(this,15,'LONG BREAK')">15m</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Today's Sessions -->
+    <div class="sec-title">Today's sessions</div>
+
+    <div class="card" onclick="navToByName('tutor')">
+      <div class="card-head"><div class="dot-color" style="background:#3b82f6"></div><div class="card-title">Advanced Mathematics</div><span class="badge b-blue">Now</span></div>
+      <div class="card-sub">Ch.7 Differential Equations</div>
+      <div class="prog-row"><div class="prog-track"><div class="prog-fill" style="width:35%;background:#3b82f6"></div></div><span class="prog-pct">35%</span><span class="time-chip">90 min</span></div>
+    </div>
+
+    <div class="card" onclick="navToByName('review')">
+      <div class="card-head"><div class="dot-color" style="background:#8b5cf6"></div><div class="card-title">Data Structures</div><span class="badge b-purple">Review</span></div>
+      <div class="card-sub">Spaced repetition due — 12 cards</div>
+      <div class="prog-row"><div class="prog-track"><div class="prog-fill" style="width:60%;background:#8b5cf6"></div></div><span class="prog-pct">60%</span><span class="time-chip">30 min</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="dot-color" style="background:#22c55e"></div><div class="card-title">English Writing</div><span class="badge b-green">3 PM</span></div>
+      <div class="card-sub">Essay draft review</div>
+      <div class="prog-row"><div class="prog-track"><div class="prog-fill" style="width:10%;background:#22c55e"></div></div><span class="prog-pct">10%</span><span class="time-chip">60 min</span></div>
+    </div>
+
+    <!-- Deadlines -->
+    <div class="sec-title">Upcoming deadlines</div>
+
+    <div class="card dl-urgent">
+      <div class="card-head"><div class="card-title">Math Assignment 3</div><span class="badge b-red">Tomorrow</span></div>
+      <div style="font-size:12px;color:var(--text2);margin-top:4px">Advanced Mathematics — <span class="countdown" id="dl-1">23h 14m</span> left</div>
+    </div>
+    <div class="card dl-soon">
+      <div class="card-head"><div class="card-title">DS Lab Report</div><span class="badge b-amber">3 days</span></div>
+      <div style="font-size:12px;color:var(--text2);margin-top:4px">Data Structures — Friday 5 PM</div>
+    </div>
+    <div class="card dl-ok">
+      <div class="card-head"><div class="card-title">Final Exam</div><span class="badge b-green">14 days</span></div>
+      <div style="font-size:12px;color:var(--text2);margin-top:4px">Advanced Mathematics — Week 16</div>
+    </div>
+
+    <!-- To-Do List -->
+    <div class="sec-title">Today's to-do list</div>
+    <div class="todo-wrap" id="todo-list">
+      <div class="todo-item" id="todo-0">
+        <div class="todo-priority" style="background:var(--red)"></div>
+        <div class="todo-check" onclick="toggleTodo(0)"></div>
+        <div class="todo-text">Finish Math Assignment 3 — Ch.7 Q1–Q8</div>
+        <div class="todo-due">11 PM</div>
+      </div>
+      <div class="todo-item" id="todo-1">
+        <div class="todo-priority" style="background:var(--amber)"></div>
+        <div class="todo-check" onclick="toggleTodo(1)"></div>
+        <div class="todo-text">Review 12 Data Structures flashcards</div>
+        <div class="todo-due">2 PM</div>
+      </div>
+      <div class="todo-item" id="todo-2">
+        <div class="todo-priority" style="background:var(--blue)"></div>
+        <div class="todo-check" onclick="toggleTodo(2)"></div>
+        <div class="todo-text">English essay draft — intro paragraph</div>
+        <div class="todo-due">4 PM</div>
+      </div>
+      <div class="todo-item" id="todo-3">
+        <div class="todo-priority" style="background:var(--green)"></div>
+        <div class="todo-check" onclick="toggleTodo(3)"></div>
+        <div class="todo-text">Watch lecture recording — Graph Algorithms</div>
+        <div class="todo-due">6 PM</div>
+      </div>
+    </div>
+    <div style="height:16px"></div>
+  </div>
+
+  <!-- ░░░ SCHEDULE ░░░ -->
+  <div class="screen" id="screen-schedule">
+    <div class="search-wrap">
+      <input class="search-inp" type="text" placeholder="Search sessions, subjects...">
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 14px 0">
+      <div class="sched-tabs" style="padding:0">
+        <button class="sched-tab active" onclick="setTab(this)">This week</button>
+        <button class="sched-tab" onclick="setTab(this)">Next week</button>
+      </div>
+      <span class="ai-badge">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="#8b5cf6"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        AI plan
+      </span>
+    </div>
+
+    <div class="day-group">
+      <div class="day-lbl">Monday · Apr 14 <span class="day-today-badge">Today</span></div>
+      <div class="time-row"><div class="time-lbl">9:00</div><div class="evt evt-study"><div class="evt-title">Advanced Mathematics</div><div class="evt-sub">Ch.7 Differential Equations</div></div></div>
+      <div class="time-row"><div class="time-lbl">11:00</div><div class="evt evt-break"><div class="evt-title">☕ Break</div><div class="evt-sub">Pomodoro rest · 15 min</div></div></div>
+      <div class="time-row"><div class="time-lbl">14:00</div><div class="evt evt-review"><div class="evt-title">Data Structures Review</div><div class="evt-sub">Spaced repetition — 12 cards due</div></div></div>
+      <div class="time-row"><div class="time-lbl">16:00</div><div class="evt evt-study"><div class="evt-title">English Writing</div><div class="evt-sub">Essay outline</div></div></div>
+    </div>
+
+    <div class="day-group">
+      <div class="day-lbl">Tuesday · Apr 15</div>
+      <div class="time-row"><div class="time-lbl">10:00</div><div class="evt evt-study"><div class="evt-title">Advanced Mathematics</div><div class="evt-sub">Assignment 3 completion</div></div></div>
+      <div class="time-row"><div class="time-lbl">13:00</div><div class="evt evt-review"><div class="evt-title">Math Spaced Review</div><div class="evt-sub">8 cards due</div></div></div>
+      <div class="time-row"><div class="time-lbl">15:30</div><div class="evt evt-deadline"><div class="evt-title">📋 DS Lab Report</div><div class="evt-sub">Writing session — due Friday</div></div></div>
+    </div>
+
+    <div class="day-group">
+      <div class="day-lbl">Wednesday · Apr 16</div>
+      <div class="time-row"><div class="time-lbl">9:00</div><div class="evt evt-review"><div class="evt-title">English Grammar Review</div><div class="evt-sub">Spaced rep — 6 cards</div></div></div>
+      <div class="time-row"><div class="time-lbl">11:00</div><div class="evt evt-practice"><div class="evt-title">🧪 Physics Lab Prep</div><div class="evt-sub">Experiment notes review</div></div></div>
+      <div class="time-row"><div class="time-lbl">14:00</div><div class="evt evt-study"><div class="evt-title">Data Structures</div><div class="evt-sub">Graph algorithms Ch.9</div></div></div>
+    </div>
+
+    <div class="day-group">
+      <div class="day-lbl">Thursday · Apr 17</div>
+      <div class="time-row"><div class="time-lbl">9:30</div><div class="evt evt-study"><div class="evt-title">Physics</div><div class="evt-sub">Electromagnetism Ch.4</div></div></div>
+      <div class="time-row"><div class="time-lbl">14:00</div><div class="evt evt-practice"><div class="evt-title">Math Practice</div><div class="evt-sub">Past exam paper — 2023</div></div></div>
+    </div>
+
+    <div class="day-group">
+      <div class="day-lbl">Friday · Apr 18</div>
+      <div class="time-row"><div class="time-lbl">10:00</div><div class="evt evt-deadline"><div class="evt-title">⚠️ DS Lab Report Due</div><div class="evt-sub">Submit before 5 PM</div></div></div>
+      <div class="time-row"><div class="time-lbl">14:00</div><div class="evt evt-review"><div class="evt-title">Weekly Review</div><div class="evt-sub">All subjects — 20 cards</div></div></div>
+    </div>
+
+    <div style="padding:10px 14px">
+      <button class="btn btn-ghost" onclick="pushNav('addcourse')" style="font-size:13px">+ Add course or session</button>
+    </div>
+    <div style="height:16px"></div>
+  </div>
+
+  <!-- ░░░ AI TUTOR ░░░ -->
+  <div class="screen flex-screen" id="screen-tutor" style="flex-direction:column;height:100%">
+    <div class="tutor-header">
+      <div class="tutor-topic">
+        <span>Advanced Mathematics · Ch.7 Differential Equations</span>
+        <span class="ai-badge">
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="#8b5cf6"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          AI
+        </span>
+      </div>
+      <div class="tutor-tabs">
+        <button class="tutor-tab active" onclick="setTutorTab(this,'chat')">💬 Chat</button>
+        <button class="tutor-tab" onclick="setTutorTab(this,'practice')">🎯 Practice</button>
+        <button class="tutor-tab" onclick="setTutorTab(this,'summary')">📋 Summary</button>
+        <button class="tutor-tab" onclick="setTutorTab(this,'quiz')">⚡ Quiz</button>
+      </div>
+    </div>
+
+    <div class="chat-body" id="chat-messages">
+      <div class="bubble bubble-ai">Hi! I'm your AI study tutor 🤖 I can explain concepts, generate practice questions, quiz you, and summarise chapters. What do you need help with today?</div>
+      <div class="bubble bubble-ai">You're studying <strong>Differential Equations</strong> today. Try asking me to explain a concept, give you a quiz, or show a chapter summary. You can also use the tabs above!</div>
+    </div>
+
+    <div class="quick-prompts" id="quick-prompts">
+      <button class="qp-btn" onclick="sendQuick('Explain separable ODEs')">Explain separable ODEs</button>
+      <button class="qp-btn" onclick="sendQuick('Give me a practice problem')">Practice problem</button>
+      <button class="qp-btn" onclick="sendQuick('Quiz me on this chapter')">Quick quiz</button>
+      <button class="qp-btn" onclick="sendQuick('Summarize chapter 7')">Chapter summary</button>
+      <button class="qp-btn" onclick="sendQuick('I find this hard, slow down')">Help, it\'s hard</button>
+    </div>
+
+    <div class="input-bar">
+      <input class="chat-inp" id="chat-input" type="text" placeholder="Ask anything..." enterkeyhint="send">
+      <button class="send-btn" onclick="sendMsg()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5">
+          <line x1="22" y1="2" x2="11" y2="13"/>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ░░░ REVIEW ░░░ -->
+  <div class="screen" id="screen-review">
+    <div class="review-header">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="color:#fff;font-size:16px;font-weight:700">Spaced Review</div>
+          <div style="color:rgba(255,255,255,.55);font-size:12px;margin-top:2px">Data Structures</div>
+        </div>
+        <div style="text-align:right"><div id="card-num" style="color:#fff;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums">1/12</div><div style="color:rgba(255,255,255,.5);font-size:11px">cards</div></div>
+      </div>
+      <div class="rv-stats-row">
+        <div class="rv-stat"><div class="v" id="rv-easy" style="color:#4ade80">0</div><div class="l">Easy ✅</div></div>
+        <div class="rv-stat"><div class="v" id="rv-ok" style="color:#fbbf24">0</div><div class="l">OK 🤔</div></div>
+        <div class="rv-stat"><div class="v" id="rv-hard" style="color:#f87171">0</div><div class="l">Hard 😅</div></div>
+        <div class="rv-stat"><div class="v" id="rv-total" style="color:rgba(255,255,255,.7)">0</div><div class="l">Reviewed</div></div>
+      </div>
+      <div class="rv-prog-bg"><div class="rv-prog-fill" id="rv-bar" style="width:8%"></div></div>
+    </div>
+
+    <p class="flip-hint" style="margin-top:12px">Tap card to flip 👆</p>
+
+    <div class="flashcard-scene">
+      <div class="flashcard-3d" id="flashcard" onclick="flipCard()">
+        <div class="card-face">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:12px">Question</div>
+          <div class="flash-q" id="fq">What is the time complexity of BFS on a graph with V vertices and E edges?</div>
+          <div class="flash-hint">Tap to reveal answer</div>
+        </div>
+        <div class="card-face card-face-back">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#0f766e;margin-bottom:12px">Answer ✓</div>
+          <div class="flash-a" id="fa">O(V + E) — BFS visits each vertex once O(V) and traverses each edge once O(E), so total is O(V+E).</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rate-row" id="rate-row" style="display:none">
+      <button class="rb rb-hard" onclick="rateCard('hard')">😅 Hard</button>
+      <button class="rb rb-ok" onclick="rateCard('ok')">🤔 OK</button>
+      <button class="rb rb-easy" onclick="rateCard('easy')">✅ Easy</button>
+    </div>
+    <div id="reveal-area" style="padding:10px 14px;text-align:center">
+      <button class="btn-reveal" onclick="revealCard()" style="padding:11px 28px;background:var(--navy);color:#fff;border-radius:22px;border:none;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .1s">Reveal answer →</button>
+    </div>
+
+    <div class="ai-insight">
+      <span class="ai-badge" style="margin-bottom:8px;display:inline-flex">
+        <svg width="9" height="9" viewBox="0 0 24 24" fill="#8b5cf6"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        AI Insight
+      </span><br>
+      Based on your history, you tend to forget graph traversal concepts after <strong>3 days</strong>. Cards rated Easy will reappear in 2 days, OK in 1 day, Hard immediately tomorrow.
+    </div>
+    <div style="height:16px"></div>
+  </div>
+
+  <!-- ░░░ PROGRESS ░░░ -->
+  <div class="screen" id="screen-progress">
+    <div class="prog-header">
+      <div style="color:#fff;font-size:16px;font-weight:700;padding-bottom:14px">Your Progress</div>
+    </div>
+
+    <div class="prog-grid">
+      <div class="prog-stat"><div class="v">28.4h</div><div class="l">This week ⏱️</div></div>
+      <div class="prog-stat"><div class="v">12</div><div class="l">Day streak 🔥</div></div>
+      <div class="prog-stat"><div class="v">247</div><div class="l">Cards mastered 🧠</div></div>
+      <div class="prog-stat"><div class="v">3.8</div><div class="l">Predicted GPA 🎓</div></div>
+    </div>
+
+    <div class="sec-title" style="padding-top:4px">Subject progress</div>
+
+    <div class="subj-card">
+      <div class="subj-head"><div class="dot-color" style="background:#3b82f6"></div><div class="subj-name">Advanced Mathematics</div><div class="subj-pct" style="color:#3b82f6">78%</div></div>
+      <div class="prog-track"><div class="prog-fill" style="width:78%;background:#3b82f6"></div></div>
+      <div class="ok-txt">✅ Exam in 14 days — on track</div>
+    </div>
+    <div class="subj-card">
+      <div class="subj-head"><div class="dot-color" style="background:#8b5cf6"></div><div class="subj-name">Data Structures</div><div class="subj-pct" style="color:#8b5cf6">61%</div></div>
+      <div class="prog-track"><div class="prog-fill" style="width:61%;background:#8b5cf6"></div></div>
+      <div class="ok-txt">📋 Lab report due Friday</div>
+    </div>
+    <div class="subj-card">
+      <div class="subj-head"><div class="dot-color" style="background:#22c55e"></div><div class="subj-name">English Writing</div><div class="subj-pct" style="color:#22c55e">42%</div></div>
+      <div class="prog-track"><div class="prog-fill" style="width:42%;background:#22c55e"></div></div>
+      <div class="warn-txt">⚠️ Behind schedule — add 2h this week</div>
+    </div>
+    <div class="subj-card">
+      <div class="subj-head"><div class="dot-color" style="background:#14b8a6"></div><div class="subj-name">Physics</div><div class="subj-pct" style="color:#14b8a6">55%</div></div>
+      <div class="prog-track"><div class="prog-fill" style="width:55%;background:#14b8a6"></div></div>
+      <div class="ok-txt">👍 Good pace — continue current schedule</div>
+    </div>
+
+    <div class="sec-title">Study heatmap</div>
+    <div class="heatmap-wrap" id="heatmap"></div>
+    <div style="height:16px"></div>
+  </div>
+
+  <!-- ░░░ PROFILE ░░░ -->
+  <div class="screen" id="screen-profile">
+    <div class="profile-hero">
+      <div class="avatar-lg" id="profile-avatar">A</div>
+      <div class="profile-name" id="profile-name">Student</div>
+      <div class="profile-sub">Year 3 · STEM · Computer Science</div>
+      <div class="profile-tags">
+        <span class="badge b-blue">Free plan</span>
+        <span class="badge b-green">🔥 12 day streak</span>
+      </div>
+    </div>
+
+    <div class="upgrade-card">
+      <div class="upgrade-title">✨ Upgrade to Pro</div>
+      <div class="upgrade-sub">Unlimited AI tutor · Offline access · Advanced analytics · Priority support · Export notes</div>
+      <button class="btn btn-primary" style="font-size:14px">Upgrade · $4.99/month</button>
+    </div>
+
+    <!-- Settings -->
+    <div class="sec-title">Settings</div>
+    <div class="settings-wrap">
+      <div class="setting-row">
+        <span>🌙 Dark mode</span>
+        <button class="toggle-switch" id="dark-toggle" onclick="toggleDark()"><div class="toggle-knob"></div></button>
+      </div>
+      <div class="setting-row">
+        <span>🔔 Notifications</span>
+        <button class="toggle-switch on" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></button>
+      </div>
+      <div class="setting-row">
+        <span>⏰ Daily reminder</span>
+        <span class="setting-val">9:00 AM</span>
+      </div>
+      <div class="setting-row">
+        <span>🌐 Language</span>
+        <span class="setting-val">English</span>
+      </div>
+      <div class="setting-row" style="color:var(--red)">
+        <span>🚪 Log out</span>
+        <span class="setting-val">›</span>
+      </div>
+    </div>
+
+    <!-- Developer Credits -->
+    <div class="sec-title">Development team</div>
+    <div class="devs-card">
+      <div class="devs-title">Built with ❤️ by</div>
+      <div class="dev-row">
+        <div class="dev-avatar" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)">A</div>
+        <div class="dev-info">
+          <div class="dev-name">Ali</div>
+          <div class="dev-role">Lead Developer · UI/UX</div>
+        </div>
+        <div class="dev-badge"><span class="badge b-blue">Frontend</span></div>
+      </div>
+      <div class="dev-row">
+        <div class="dev-avatar" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9)">A</div>
+        <div class="dev-info">
+          <div class="dev-name">Amine</div>
+          <div class="dev-role">AI & Backend Engineer</div>
+        </div>
+        <div class="dev-badge"><span class="badge b-purple">AI/ML</span></div>
+      </div>
+      <div class="dev-row">
+        <div class="dev-avatar" style="background:linear-gradient(135deg,#14b8a6,#0f766e)">A</div>
+        <div class="dev-info">
+          <div class="dev-name">Adam</div>
+          <div class="dev-role">Full-stack & Data</div>
+        </div>
+        <div class="dev-badge"><span class="badge b-teal">Backend</span></div>
+      </div>
+      <div style="text-align:center;margin-top:14px;font-size:11px;color:var(--text3)">StudyAI v2.0 · © 2025 Ali, Amine & Adam</div>
+    </div>
+    <div style="height:16px"></div>
+  </div>
+
+  <!-- ░░░ ADD COURSE ░░░ -->
+  <div class="screen" id="screen-addcourse">
+    <div style="padding:18px 16px">
+      <div style="font-size:13px;color:var(--text2);margin-bottom:18px;line-height:1.7">Fill in your course details and AI will automatically build your optimised study schedule.</div>
+      <div class="form-group">
+        <label class="form-label">Course name</label>
+        <input class="form-inp" id="ac-name" type="text" placeholder="e.g. Advanced Mathematics">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Difficulty</label>
+        <select class="form-sel">
+          <option>Medium</option>
+          <option>Easy</option>
+          <option>Hard</option>
+          <option>Very Hard</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Exam date</label>
+        <input class="form-inp" type="date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Weekly study hours</label>
+        <input class="form-inp" type="number" placeholder="e.g. 6" min="1" max="30">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Upcoming deadlines</label>
+        <input class="form-inp" type="text" placeholder="e.g. Assignment 1 — Apr 20">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes / goals</label>
+        <input class="form-inp" type="text" placeholder="e.g. Focus on exam past papers">
+      </div>
+      <button class="btn btn-primary" onclick="generateSchedule()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" style="vertical-align:-3px;margin-right:6px"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        Generate AI schedule
+      </button>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<!-- ═══ BOTTOM NAV ═══ -->
+<nav class="bottom-nav" id="bottom-nav">
+  <button class="nav-item active" id="nav-home" onclick="navTo('home',this)">
+    <div class="nav-icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    </div>
+    Home
+  </button>
+  <button class="nav-item" id="nav-schedule" onclick="navTo('schedule',this)">
+    <div class="nav-icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    </div>
+    Schedule
+  </button>
+  <button class="nav-item" id="nav-tutor" onclick="navTo('tutor',this)">
+    <div class="nav-icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    </div>
+    AI Tutor
+  </button>
+  <button class="nav-item" id="nav-review" onclick="navTo('review',this)">
+    <div class="nav-icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span class="nav-badge">12</span>
+    </div>
+    Review
+  </button>
+  <button class="nav-item" id="nav-progress" onclick="navTo('progress',this)">
+    <div class="nav-icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    </div>
+    Progress
+  </button>
+</nav>
+
+<!-- ═══ NOTIFICATIONS PANEL ═══ -->
+<div class="notif-panel" id="notif-panel" onclick="closeNotif(event)">
+  <div class="notif-sheet">
+    <div class="notif-handle"></div>
+    <div class="notif-header">
+      <h3>Notifications</h3>
+      <span style="font-size:12px;color:var(--blue);cursor:pointer;font-weight:700" onclick="clearNotifs()">Clear all</span>
+    </div>
+    <div class="notif-item">
+      <div class="notif-icon" style="background:var(--red-lt)">⚠️</div>
+      <div class="notif-text">
+        <div class="notif-title">Math Assignment 3 due tomorrow</div>
+        <div class="notif-sub">Advanced Mathematics · 11:59 PM deadline</div>
+        <div class="notif-time">2 hours ago</div>
+      </div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-icon" style="background:var(--purple-lt)">🃏</div>
+      <div class="notif-text">
+        <div class="notif-title">12 flashcards due for review</div>
+        <div class="notif-sub">Data Structures spaced repetition session</div>
+        <div class="notif-time">4 hours ago</div>
+      </div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-icon" style="background:var(--green-lt)">🔥</div>
+      <div class="notif-text">
+        <div class="notif-title">12-day streak! Keep it up</div>
+        <div class="notif-sub">You've studied every day for 12 days</div>
+        <div class="notif-time">Yesterday</div>
+      </div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-icon" style="background:var(--blue-lt)">🤖</div>
+      <div class="notif-text">
+        <div class="notif-title">AI schedule updated</div>
+        <div class="notif-sub">Your study plan has been optimised based on your progress</div>
+        <div class="notif-time">Yesterday</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FLOATING POMO ═══ -->
+<button class="floating-pomo" id="floating-pomo" onclick="scrollToPomodoro()">⏱️</button>
+
+</div><!-- /shell -->
+
+<script>
+/* ════════════════════════════════════════
+   CORE STATE
+════════════════════════════════════════ */
+let navHistory = [];
+let tutorTab = 'chat';
+let defIdx = 0;
+let cardFlipped = false;
+let heatBuilt = false;
+let userName = '';
+let isDark = false;
+
+/* ════════════════════════════════════════
+   CLOCK & DATE
+════════════════════════════════════════ */
+function updateClock() {
+  const n = new Date();
+  const h = n.getHours(), m = n.getMinutes();
+  document.getElementById('clock').textContent = h + ':' + (m < 10 ? '0' : '') + m;
+  // Greeting
+  const greetings = { 0:'Good night', 5:'Good morning', 12:'Good afternoon', 17:'Good evening', 21:'Good night' };
+  let greet = 'Hello';
+  for (const [k,v] of Object.entries(greetings)) if (h >= +k) greet = v;
+  const gEl = document.getElementById('greeting-txt');
+  if (gEl) gEl.textContent = greet + (userName ? ', ' + userName : '') + ' 👋';
+}
+updateClock();
+setInterval(updateClock, 15000);
+
+/* ════════════════════════════════════════
+   SCREEN NAVIGATION
+════════════════════════════════════════ */
+const TITLES = {
+  home:     'StudyAI <span style="font-size:11px;opacity:.45;font-weight:400">Smart Planner</span>',
+  schedule: 'Schedule <span style="font-size:11px;opacity:.45;font-weight:400">Weekly plan</span>',
+  tutor:    'AI Tutor <span style="font-size:11px;opacity:.45;font-weight:400">Ask anything</span>',
+  review:   'Flashcards <span style="font-size:11px;opacity:.45;font-weight:400">Spaced review</span>',
+  progress: 'Progress <span style="font-size:11px;opacity:.45;font-weight:400">Your stats</span>',
+  profile:  'Profile <span style="font-size:11px;opacity:.45;font-weight:400">Settings</span>',
+  addcourse:'Add Course <span style="font-size:11px;opacity:.45;font-weight:400">AI schedule</span>',
+};
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => { s.classList.remove('active'); });
+  const s = document.getElementById('screen-' + name);
+  if (!s) return;
+  s.classList.add('active');
+  document.getElementById('topbar-title').innerHTML = TITLES[name] || 'StudyAI';
+  const backBtn = document.getElementById('back-btn');
+  backBtn.classList.toggle('show', navHistory.length > 0 && name !== 'home');
+  if (name === 'progress') buildHeatmap();
+  document.getElementById('content').scrollTop = 0;
+  // Floating pomo button
+  const fp = document.getElementById('floating-pomo');
+  fp.classList.toggle('show', name !== 'home' && (pomoRunning || pomoSeconds < pomoTotal));
+}
+
+function navTo(name, el) {
+  navHistory = [];
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  showScreen(name);
+}
+
+function navToByName(name) {
+  navHistory = [];
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const nb = document.getElementById('nav-' + name);
+  if (nb) nb.classList.add('active');
+  showScreen(name);
+}
+
+function pushNav(name) {
+  const cur = document.querySelector('.screen.active');
+  if (cur) navHistory.push(cur.id.replace('screen-', ''));
+  showScreen(name);
+}
+
+function goBack() {
+  if (navHistory.length) showScreen(navHistory.pop());
+}
+
+/* ════════════════════════════════════════
+   LAUNCH & ONBOARDING
+════════════════════════════════════════ */
+function launchApp() {
+  userName = (document.getElementById('ob-name') || {}).value || '';
+  if (userName) {
+    const avatarEl = document.getElementById('avatar-btn');
+    const profileAvatar = document.getElementById('profile-avatar');
+    const profileName = document.getElementById('profile-name');
+    if (avatarEl) avatarEl.textContent = userName[0].toUpperCase();
+    if (profileAvatar) profileAvatar.textContent = userName[0].toUpperCase();
+    if (profileName) profileName.textContent = userName;
+  }
+  document.getElementById('bottom-nav').classList.add('show');
+  navHistory = [];
+  showScreen('home');
+  updateClock();
+}
+
+function nextOb(n) {
+  document.querySelectorAll('[id^="ob-"]').forEach(e => e.style.display = 'none');
+  const el = document.getElementById('ob-' + n);
+  if (el) el.style.display = 'block';
+}
+
+/* Splash fade */
+setTimeout(() => {
+  const s = document.getElementById('splash');
+  s.classList.add('fade-out');
+  setTimeout(() => s.style.display = 'none', 500);
+}, 2200);
+
+/* ════════════════════════════════════════
+   DARK MODE
+════════════════════════════════════════ */
+function toggleDark() {
+  isDark = !isDark;
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  const btn = document.getElementById('dark-btn');
+  const toggle = document.getElementById('dark-toggle');
+  if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+  if (toggle) toggle.classList.toggle('on', isDark);
+}
+
+/* ════════════════════════════════════════
+   POMODORO TIMER
+════════════════════════════════════════ */
+let pomoInterval = null;
+let pomoRunning = false;
+let pomoTotal = 25 * 60;
+let pomoSeconds = 25 * 60;
+const POMO_CIRC = 2 * Math.PI * 32; // ~201
+
+function formatPomo(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return m + ':' + (sec < 10 ? '0' : '') + sec;
+}
+
+function updatePomoUI() {
+  const pct = pomoSeconds / pomoTotal;
+  document.getElementById('pomo-display').textContent = formatPomo(pomoSeconds);
+  document.getElementById('pomo-pct-txt').textContent = Math.round(pct * 100) + '%';
+  document.getElementById('pomo-ring').style.strokeDashoffset = POMO_CIRC * (1 - pct);
+  document.getElementById('pomo-qa-sub').textContent = formatPomo(pomoSeconds) + ' remain';
+}
+
+function togglePomo() {
+  if (pomoRunning) {
+    clearInterval(pomoInterval);
+    pomoRunning = false;
+    document.getElementById('pomo-start-btn').textContent = '▶ Resume';
+  } else {
+    pomoRunning = true;
+    document.getElementById('pomo-start-btn').textContent = '⏸ Pause';
+    pomoInterval = setInterval(() => {
+      if (pomoSeconds > 0) {
+        pomoSeconds--;
+        updatePomoUI();
+      } else {
+        clearInterval(pomoInterval);
+        pomoRunning = false;
+        document.getElementById('pomo-start-btn').textContent = '▶ Start';
+        document.getElementById('pomo-label-txt').textContent = '✅ SESSION COMPLETE!';
+        // Alert
+        if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
+      }
+    }, 1000);
+    document.getElementById('floating-pomo').classList.add('show');
+  }
+}
+
+function resetPomo() {
+  clearInterval(pomoInterval);
+  pomoRunning = false;
+  pomoSeconds = pomoTotal;
+  document.getElementById('pomo-start-btn').textContent = '▶ Start';
+  updatePomoUI();
+}
+
+function setPomoMode(el, minutes, label) {
+  document.querySelectorAll('.pomo-mode-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  clearInterval(pomoInterval);
+  pomoRunning = false;
+  pomoTotal = minutes * 60;
+  pomoSeconds = pomoTotal;
+  document.getElementById('pomo-label-txt').textContent = label;
+  document.getElementById('pomo-start-btn').textContent = '▶ Start';
+  updatePomoUI();
+}
+
+function startPomodoro() {
+  navToByName('home');
+  setTimeout(() => document.getElementById('pomo-card').scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+}
+
+function scrollToPomodoro() {
+  navToByName('home');
+  setTimeout(() => document.getElementById('pomo-card').scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+}
+
+updatePomoUI();
+
+/* ════════════════════════════════════════
+   COUNTDOWN TIMERS
+════════════════════════════════════════ */
+const dl1 = new Date(); dl1.setHours(23, 59, 0);
+function updateDeadlines() {
+  const now = new Date();
+  const diff = dl1 - now;
+  if (diff > 0) {
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const el = document.getElementById('dl-1');
+    if (el) el.textContent = h + 'h ' + m + 'm';
+  }
+}
+updateDeadlines();
+setInterval(updateDeadlines, 60000);
+
+/* ════════════════════════════════════════
+   TODO LIST
+════════════════════════════════════════ */
+function toggleTodo(i) {
+  const item = document.getElementById('todo-' + i);
+  const check = item.querySelector('.todo-check');
+  const isDone = item.classList.toggle('done');
+  check.classList.toggle('checked', isDone);
+  if (isDone) check.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
+  else check.innerHTML = '';
+}
+
+/* ════════════════════════════════════════
+   SCHEDULE TABS
+════════════════════════════════════════ */
+function setTab(el) {
+  el.closest('div').querySelectorAll('.sched-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+/* ════════════════════════════════════════
+   TUTOR TABS
+════════════════════════════════════════ */
+function setTutorTab(el, tab) {
+  tutorTab = tab;
+  document.querySelectorAll('.tutor-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const placeholders = {
+    chat: 'Ask anything...',
+    practice: 'Ask for a practice problem...',
+    summary: 'Ask for a summary...',
+    quiz: 'Ask for a quiz...'
+  };
+  document.getElementById('chat-input').placeholder = placeholders[tab] || 'Ask anything...';
+  if (tab === 'practice') sendQuick('Give me a practice problem');
+  if (tab === 'summary') sendQuick('Summarize chapter 7');
+  if (tab === 'quiz') sendQuick('Quiz me on this chapter');
+}
+
+/* ════════════════════════════════════════
+   AI RESPONSES
+════════════════════════════════════════ */
+const AI_PROMPTS = {
+  explain: "Let me break that down step by step:\n\n1️⃣ Identify the type of ODE (linear, separable, exact, homogeneous)\n2️⃣ Choose the right method for that type\n3️⃣ Solve — and don't forget the constant C\n\nFor a separable ODE like dy/dx = f(x)g(y):\n• Separate: dy/g(y) = f(x)dx\n• Integrate both sides\n• Solve for y\n\nTip: Always check your answer by differentiating!",
+  practice: "Here's a practice problem for you 🎯\n\nSolve: dy/dx + 2y = 4e^x\n\nThis is a first-order linear ODE.\nStep 1: Find integrating factor μ = e^(∫2dx) = e^(2x)\nStep 2: Multiply both sides by μ\nStep 3: The left side becomes d/dx[e^(2x)·y]\nStep 4: Integrate both sides\n\nCan you find the complete solution? Type your answer!",
+  quiz: "⚡ Quick Quiz Time!\n\nWhat is the general solution of dy/dx = ky?\n\na) y = kx + C\nb) y = Ce^(kx) ← think about this one\nc) y = k·ln(x) + C\nd) y = Cx^k\n\nType a, b, c, or d and I'll explain why!",
+  summary: "📋 Chapter 7 Summary — Differential Equations:\n\n• Separable ODEs: dy/g(y) = f(x)dx — integrate both sides\n• Linear 1st order: y' + P(x)y = Q(x) — use integrating factor e^(∫P dx)\n• Exact ODEs: M dx + N dy = 0, where ∂M/∂y = ∂N/∂x\n• Bernoulli equations: reduce to linear via substitution v = y^(1-n)\n• Homogeneous ODEs: use substitution y = vx\n\n💡 Key tip: Always identify the type FIRST before choosing a method.",
+  hard: "No worries, let's slow down! 😊\n\nThe core intuition for differential equations:\n\nWe're finding a FUNCTION whose derivatives satisfy a given relationship.\n\nThink of dy/dx = y as asking:\n'What function equals its own derivative?'\n\nThe answer: y = Ce^x\n\nThat's the whole game! Take any equation, find the function that makes it true.\n\nWhich specific step is confusing you? Let's tackle it together.",
+  default: [
+    "Great question! The most common types in your exam are:\n\n• Separable ODEs (easiest — split and integrate)\n• Linear 1st order (need integrating factor)\n• Exact equations (check ∂M/∂y = ∂N/∂x)\n\nBeing able to identify the type quickly is half the battle — that alone can save you 10 minutes in an exam! 🎓",
+    "Based on your study history, you previously found integrating factors tricky — want me to walk through that method again with a fresh example?\n\nThe formula is: μ(x) = e^(∫P(x)dx)\n\nOnce you have μ, multiply through and the left side becomes a derivative you can integrate directly. Want to try one?",
+    "Good thinking! Here's my recommended approach:\n\n1. Check separable first (simplest)\n2. Check if linear (use integrating factor)\n3. Check if exact (∂M/∂y = ∂N/∂x)\n4. Try substitution (Bernoulli, homogeneous)\n\nWorking through these in order will solve 90% of ODE problems you'll see! 💪",
+    "You're making great progress! 🌟\n\nStudy tip: Try doing past exam problems without notes first, then check your work. The feeling of struggling through is what actually creates lasting memory.\n\nWant me to pull a practice question from past exams?"
+  ]
+};
+
+function getAIReply(msg) {
+  const m = msg.toLowerCase();
+  if (tutorTab === 'summary') return AI_PROMPTS.summary;
+  if (tutorTab === 'practice') return AI_PROMPTS.practice;
+  if (tutorTab === 'quiz') return AI_PROMPTS.quiz;
+  if (m.includes('explain') || m.includes('what is') || m.includes('how does') || m.includes('separable')) return AI_PROMPTS.explain;
+  if (m.includes('practice') || m.includes('problem') || m.includes('question') || m.includes('exercise')) return AI_PROMPTS.practice;
+  if (m.includes('quiz') || m.includes('test') || m.includes('exam')) return AI_PROMPTS.quiz;
+  if (m.includes('summary') || m.includes('summarize') || m.includes('overview') || m.includes('chapter')) return AI_PROMPTS.summary;
+  if (m.includes('hard') || m.includes('difficult') || m.includes("don't understand") || m.includes("confused")) return AI_PROMPTS.hard;
+  const d = AI_PROMPTS.default[defIdx % AI_PROMPTS.default.length];
+  defIdx++;
+  return d;
+}
+
+function addBubble(text, isUser) {
+  const cont = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'bubble ' + (isUser ? 'bubble-user' : 'bubble-ai');
+  div.innerHTML = text.replace(/\n/g, '<br>');
+  cont.appendChild(div);
+  cont.scrollTop = cont.scrollHeight;
+  return div;
+}
+
+function sendMsg() {
+  const inp = document.getElementById('chat-input');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  const cont = document.getElementById('chat-messages');
+  addBubble(msg, true);
+  // Thinking
+  const thinking = document.createElement('div');
+  thinking.className = 'thinking';
+  thinking.id = 'thinking-' + Date.now();
+  thinking.innerHTML = '<div class="dot-p"></div><div class="dot-p"></div><div class="dot-p"></div>';
+  cont.appendChild(thinking);
+  cont.scrollTop = cont.scrollHeight;
+  inp.value = '';
+  inp.blur();
+  const thinkingId = thinking.id;
+  setTimeout(() => {
+    const t = document.getElementById(thinkingId);
+    if (t) t.remove();
+    const reply = getAIReply(msg);
+    addBubble(reply, false);
+  }, 900 + Math.random() * 700);
+}
+
+function sendQuick(msg) {
+  document.getElementById('chat-input').value = msg;
+  sendMsg();
+}
+
+document.getElementById('chat-input').addEventListener('keydown', e => { if (e.key === 'Enter') sendMsg(); });
+
+/* ════════════════════════════════════════
+   FLASHCARDS
+════════════════════════════════════════ */
+const CARDS = [
+  { q:"What is the time complexity of BFS on a graph with V vertices and E edges?", a:"O(V + E) — BFS visits each vertex once O(V) and traverses each edge once O(E), so total is O(V+E)." },
+  { q:"What data structure does DFS use internally (or implicitly)?", a:"A stack — either an explicit stack or the program's call stack during recursive DFS." },
+  { q:"Define a Binary Search Tree (BST) and its key property.", a:"A binary tree where for every node: all left subtree values < node value < all right subtree values." },
+  { q:"What is amortised analysis and when is it used?", a:"Averaging the time cost across a sequence of operations. Used when individual operations can vary (e.g. dynamic arrays — most O(1), resize is O(n))." },
+  { q:"What distinguishes a connected graph from a disconnected graph?", a:"Connected: a path exists between every pair of vertices. Disconnected: at least one pair of vertices has no path between them." },
+  { q:"What is the difference between a graph and a tree?", a:"A tree is a connected, acyclic graph with exactly N-1 edges for N nodes. A general graph may have cycles and disconnected components." },
+  { q:"What is Dijkstra's algorithm used for?", a:"Finding the shortest path from a single source to all other vertices in a weighted graph with non-negative edges. Time: O((V+E) log V) with min-heap." },
+  { q:"What is the space complexity of an adjacency matrix vs adjacency list?", a:"Matrix: O(V²) — good for dense graphs. List: O(V+E) — better for sparse graphs." },
+];
+let cIdx = 0, easyC = 0, okC = 0, hardC = 0;
+
+function flipCard() {
+  cardFlipped = !cardFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped', cardFlipped);
+  if (cardFlipped) {
+    document.getElementById('rate-row').style.display = 'flex';
+    document.getElementById('reveal-area').style.display = 'none';
+  }
+}
+
+function revealCard() {
+  flipCard();
+}
+
+function rateCard(r) {
+  if (r === 'easy') easyC++;
+  else if (r === 'ok') okC++;
+  else hardC++;
+  const total = CARDS.length;
+  const done = easyC + okC + hardC;
+  document.getElementById('rv-easy').textContent = easyC;
+  document.getElementById('rv-ok').textContent = okC;
+  document.getElementById('rv-hard').textContent = hardC;
+  document.getElementById('rv-total').textContent = done;
+  document.getElementById('rv-bar').style.width = Math.round(done / total * 100) + '%';
+  cIdx = Math.min(cIdx + 1, CARDS.length - 1);
+  const c = CARDS[cIdx];
+  document.getElementById('fq').textContent = c.q;
+  document.getElementById('fa').textContent = c.a;
+  document.getElementById('card-num').textContent = Math.min(done + 1, total) + '/' + total;
+  // Reset flip
+  cardFlipped = false;
+  document.getElementById('flashcard').classList.remove('flipped');
+  document.getElementById('rate-row').style.display = 'none';
+  document.getElementById('reveal-area').style.display = 'block';
+  // Update badge
+  const navBadge = document.querySelector('#nav-review .nav-badge');
+  if (navBadge) {
+    const remaining = Math.max(0, 12 - done);
+    navBadge.textContent = remaining > 0 ? remaining : '';
+    if (remaining === 0) navBadge.style.display = 'none';
+  }
+}
+
+/* ════════════════════════════════════════
+   HEATMAP
+════════════════════════════════════════ */
+function buildHeatmap() {
+  const c = document.getElementById('heatmap');
+  if (!c || heatBuilt) return;
+  heatBuilt = true;
+  const days = ['M','T','W','T','F','S','S'];
+  const weeks = 14;
+  let html = '<div class="hm-title">Study activity — past 14 weeks</div>';
+  html += '<div style="display:flex;gap:3px;align-items:flex-start;overflow-x:auto">';
+  html += '<div style="display:flex;flex-direction:column;gap:3px;padding-top:18px;flex-shrink:0">';
+  days.forEach(d => html += `<div class="hm-label">${d}</div>`);
+  html += '</div>';
+  const months = ['Jan','','','','Feb','','','','Mar','','','','Apr',''];
+  for (let w = 0; w < weeks; w++) {
+    html += '<div class="hm-col" style="flex-shrink:0">';
+    html += `<div style="height:14px;font-size:9px;color:var(--text3);white-space:nowrap">${months[w]||''}</div>`;
+    for (let d = 0; d < 7; d++) {
+      const v = Math.random();
+      const op = v < 0.12 ? 0.06 : v < 0.3 ? 0.2 : v < 0.55 ? 0.45 : v < 0.8 ? 0.72 : 1;
+      html += `<div class="hm-cell" style="opacity:${op}" title="Studied"></div>`;
+    }
+    html += '</div>';
+  }
+  html += '</div>';
+  html += '<div class="hm-legend"><span>Less</span>';
+  [0.06,0.2,0.45,0.72,1].forEach(o => html += `<div style="width:13px;height:13px;border-radius:3px;background:var(--blue);opacity:${o}"></div>`);
+  html += '<span>More</span></div>';
+  c.innerHTML = html;
+}
+
+/* ════════════════════════════════════════
+   NOTIFICATIONS
+════════════════════════════════════════ */
+function openNotif() {
+  document.getElementById('notif-panel').classList.add('open');
+  document.getElementById('notif-dot').style.display = 'none';
+}
+
+function closeNotif(e) {
+  if (e.target === document.getElementById('notif-panel')) {
+    document.getElementById('notif-panel').classList.remove('open');
+  }
+}
+
+function clearNotifs() {
+  document.querySelector('.notif-sheet').innerHTML = '<div class="notif-handle" onclick="document.getElementById(\'notif-panel\').classList.remove(\'open\')"></div><div class="notif-header"><h3>Notifications</h3></div><div class="empty-state">🎉 All caught up!</div>';
+}
+
+/* ════════════════════════════════════════
+   ADD COURSE → SCHEDULE
+════════════════════════════════════════ */
+function generateSchedule() {
+  const name = document.getElementById('ac-name').value || 'New Course';
+  navToByName('schedule');
+}
+</script>
+</body>
+</html>
